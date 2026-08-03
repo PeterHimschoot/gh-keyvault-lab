@@ -1,0 +1,36 @@
+name: Using-KeyVault
+
+on:
+  workflow_dispatch: 
+
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  lab:
+    name: Lab
+    runs-on: ubuntu-latest
+    steps:
+    - name: Azure Login
+      uses: azure/login@v3 
+      with: 
+        client-id: ${{ secrets.AZURE_CLIENT_ID }} 
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }} 
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    - name: Read secret
+      uses: azure/cli@v2
+      with:
+        azcliversion: latest
+        inlineScript: |
+          az keyvault secret show --vault-name kv-github-lab --name MySecret --query value -o tsv > secret.txt
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: secret
+        path: secret.txt
+    
+
